@@ -206,7 +206,7 @@ class _WalkmanCard extends StatelessWidget {
                 clipBehavior: Clip.antiAlias,
                 borderRadius: borderRadius,
                 elevation: elevation,
-                shadowColor: Colors.black.withOpacity(0.6),
+                shadowColor: Colors.black.withValues(alpha: 0.6),
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
@@ -240,9 +240,10 @@ class _WalkmanCard extends StatelessWidget {
                                   item.title,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: Theme.of(
-                                    context,
-                                  ).textTheme.titleMedium,
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .titleMedium
+                                      ?.copyWith(color: Colors.white),
                                 ),
                               ),
                             ],
@@ -313,8 +314,11 @@ class _TypeBadge extends StatelessWidget {
         borderRadius: BorderRadius.circular(999),
       ),
       child: Text(
-        isPainting ? 'Painting' : 'App',
-        style: const TextStyle(fontWeight: FontWeight.bold),
+        isPainting ? 'Picture' : 'App',
+        style: TextStyle(
+          fontWeight: FontWeight.bold,
+          color: isPainting ? colors.onPrimary : colors.onSecondary,
+        ),
       ),
     );
   }
@@ -327,7 +331,8 @@ class _DotsIndicator extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final inactive = Colors.white24;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final inactive = isDark ? Colors.white24 : Colors.black26;
     final active = Theme.of(context).colorScheme.primary;
 
     return Row(

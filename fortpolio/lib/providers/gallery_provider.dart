@@ -14,23 +14,14 @@ final galleryItemByIdProvider = Provider.family<GalleryItem?, String>((
   return null; // Not found
 });
 
-// FILTER: Category filter state (Both = default)
-enum GalleryFilter { both, app, painting }
-
-final galleryFilterProvider = StateProvider<GalleryFilter>((ref) {
-  return GalleryFilter.both;
+/// All app items in the gallery.
+final appsGalleryProvider = Provider<List<GalleryItem>>((ref) {
+  final items = ref.watch(galleryProvider);
+  return items.where((i) => i.type == GalleryItemType.app).toList();
 });
 
-// DERIVED: Filtered items based on the current filter
-final filteredGalleryProvider = Provider<List<GalleryItem>>((ref) {
-  final filter = ref.watch(galleryFilterProvider);
+/// All picture/painting items in the gallery.
+final picturesGalleryProvider = Provider<List<GalleryItem>>((ref) {
   final items = ref.watch(galleryProvider);
-  switch (filter) {
-    case GalleryFilter.both:
-      return items;
-    case GalleryFilter.app:
-      return items.where((i) => i.type == GalleryItemType.app).toList();
-    case GalleryFilter.painting:
-      return items.where((i) => i.type == GalleryItemType.painting).toList();
-  }
+  return items.where((i) => i.type == GalleryItemType.painting).toList();
 });

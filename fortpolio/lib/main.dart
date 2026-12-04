@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pwa_install/pwa_install.dart';
 
 import 'theme/app_theme.dart';
+import 'providers/theme_provider.dart';
+import 'widgets/floating_theme_switcher.dart';
 import 'pages/landing_page.dart';
 import 'pages/painting_detail_page.dart';
 import 'pages/app_detail_page.dart';
@@ -18,16 +20,32 @@ void main() {
   runApp(const ProviderScope(child: MyApp()));
 }
 
-class MyApp extends StatelessWidget {
+class MyApp extends ConsumerWidget {
   const MyApp({super.key});
 
   // ROUTING: Default Flutter routing with onGenerateRoute to support /painting/:id
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final themeMode = ref.watch(themeModeProvider);
+
     return MaterialApp(
       title: 'Som Home- A Walkman styled Gallery',
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.dark,
+      theme: AppTheme.light,
+      darkTheme: AppTheme.dark,
+      themeMode: themeMode,
+      builder: (context, child) {
+        return Stack(
+          children: [
+            if (child != null) child,
+            const Positioned(
+              right: 16,
+              bottom: 16,
+              child: SafeArea(child: FloatingThemeSwitcher()),
+            ),
+          ],
+        );
+      },
       // Named routes
       routes: {
         '/': (context) => const HeroPage(), // initial: Hero/About page

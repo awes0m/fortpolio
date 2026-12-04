@@ -139,12 +139,14 @@ class _HeroPageState extends State<HeroPage>
                         Row(
                           children: [
                             appLogoCircle,
-                            SizedBox(width: 12),
-                            const Text(
-                              'Som ❤️ Home — A Digital Journey ',
-                              style: TextStyle(
-                                fontSize: 28,
-                                fontWeight: FontWeight.bold,
+                            const SizedBox(width: 12),
+                            const Expanded(
+                              child: Text(
+                                'Som ❤️ Home — A Digital Journey ',
+                                style: TextStyle(
+                                  fontSize: 28,
+                                  fontWeight: FontWeight.bold,
+                                ),
                               ),
                             ),
                           ],
@@ -188,8 +190,16 @@ class _HeroPageState extends State<HeroPage>
                         vertical: 8,
                       ),
                       decoration: BoxDecoration(
-                        color: Colors.black54,
+                        color: Theme.of(context).brightness == Brightness.dark
+                            ? Colors.black54
+                            : Colors.white.withValues(alpha: 0.85),
                         borderRadius: BorderRadius.circular(999),
+                        border: Border.all(
+                          color: Theme.of(context)
+                              .colorScheme
+                              .onSurface
+                              .withValues(alpha: 0.12),
+                        ),
                       ),
                       child: const Text(
                         'Scroll Left or Mouse Wheel to enter Gallery',
@@ -211,12 +221,15 @@ class _Backdrop extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         gradient: RadialGradient(
-          center: Alignment(0, -0.2),
+          center: const Alignment(0, -0.2),
           radius: 1.0,
-          colors: [Color(0xFF111317), Color(0xFF0C0D10)],
+          colors: isDark
+              ? const [Color(0xFF111317), Color(0xFF0C0D10)]
+              : const [Color(0xFFFFFFFF), Color(0xFFEEF1F7)],
         ),
       ),
     );
@@ -246,11 +259,10 @@ class _LinesPainter extends CustomPainter {
     for (int i = 0; i < lineCount; i++) {
       // Deterministic per-line params
       final seed = rnd.nextDouble();
-      final y = (i + 1) / (lineCount + 1) * height; // distribute vertically
       final thickness = 1.0 + (seed * 3.0);
       final speed = 0.2 + seed * 1.2; // relative speed
       final hueMix = seed < 0.5 ? primary : secondary;
-      final color = hueMix.withOpacity(0.12 + seed * 0.25);
+      final color = hueMix.withValues(alpha: 0.12 + seed * 0.25);
 
       // Horizontal displacement based on time, wrap around width
       final total =

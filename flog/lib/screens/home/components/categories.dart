@@ -1,85 +1,80 @@
 import 'package:flutter/material.dart';
-
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../constants.dart';
+import '../../../providers/article_providers.dart';
 import 'sidebar_container.dart';
 
-class Categories extends StatelessWidget {
-  const Categories({
-    Key? key,
-  }) : super(key: key);
+class Categories extends ConsumerWidget {
+  const Categories({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final counts = ref.watch(categoryCountsProvider);
+    final selectedCategory = ref.watch(selectedCategoryProvider);
+
     return SidebarContainer(
-      title: "Categories",
+      title: "Threat Categories",
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Category(
-            title: 'Artificial Intelligence',
-            numOfItems: 3,
-            press: () {},
-          ),
-          Category(
-            title: 'Augmented reality',
-            numOfItems: 4,
-            press: () {},
-          ),
-          Category(
-            title: 'Development',
-            numOfItems: 10,
-            press: () {},
-          ),
-          Category(
-            title: 'Flutter UI',
-            numOfItems: 18,
-            press: () {},
-          ),
-          Category(
-            title: 'Technology',
-            numOfItems: 12,
-            press: () {},
-          ),
-          Category(
-            title: 'UI/UX Design',
-            numOfItems: 8,
-            press: () {},
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class Category extends StatelessWidget {
-  final String title;
-  final int numOfItems;
-  final VoidCallback press;
-  const Category({
-    Key? key,
-    required this.title,
-    required this.numOfItems,
-    required this.press,
-  }) : super(key: key);
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: kDefaultPadding / 4),
-      child: TextButton(
-        onPressed: () {},
-        child: Text.rich(
-          TextSpan(
-            text: title,
-            style: const TextStyle(color: kDarkBlackColor),
-            children: [
-              TextSpan(
-                text: " ($numOfItems)",
-                style: const TextStyle(color: kBodyTextColor),
+        children: counts.entries.map((entry) {
+          final isSelected = selectedCategory == entry.key;
+          return Padding(
+            padding: const EdgeInsets.symmetric(vertical: 2),
+            child: InkWell(
+              onTap: () {
+                ref.read(selectedCategoryProvider.notifier).state = entry.key;
+              },
+              borderRadius: BorderRadius.circular(6),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                decoration: BoxDecoration(
+                  color: isSelected ? kPrimaryColor.withValues(alpha: 0.1) : Colors.transparent,
+                  borderRadius: BorderRadius.circular(6),
+                  border: isSelected
+                      ? Border.all(color: kPrimaryColor.withValues(alpha: 0.3))
+                      : null,
+                ),
+                child: Row(
+                  children: [
+                    Icon(
+                      isSelected ? Icons.radio_button_checked : Icons.radio_button_off,
+                      size: 14,
+                      color: isSelected ? kPrimaryColor : kMutedTextColor,
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        entry.key,
+                        style: TextStyle(
+                          color: isSelected ? kPrimaryColor : kDarkBlackColor,
+                          fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                          fontSize: 13.5,
+                        ),
+                      ),
+                    ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                      decoration: BoxDecoration(
+                        color: isSelected
+                            ? kPrimaryColor
+                            : const Color(0xFFE2E8F0),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Text(
+                        '${entry.value}',
+                        style: TextStyle(
+                          color: isSelected ? Colors.white : const Color(0xFF475569),
+                          fontSize: 11,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ],
-          ),
-        ),
+            ),
+          );
+        }).toList(),
       ),
     );
   }
